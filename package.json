@@ -1,6 +1,6 @@
 {
   "name": "js-hook-file",
-  "version": "1.2.1",
+  "version": "1.4.1",
   "description": "Hook a raka (inward) JS file into a poka (outward) JS file using snippets and mappings from json-api-builder-input.",
   "type": "module",
   "bin": {
@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "start": "node ./bin/cli.js",
-    "check": "node --check bin/cli.js && node --check src/index.js && node --check src/v1/index.js && node --check src/v1/validate/index.js && node --check src/v1/apply/index.js && node --check src/v1/apply/addImport.js && node --check src/v1/apply/addConsume.js && node --check src/v1/write/index.js && node --check src/v2/index.js && node --check src/v2/validate/index.js && node --check src/v2/validate/checkInputs.js && node --check src/v2/validate/resolveMappings.js && node --check src/v2/validate/checkFiles.js && node --check src/v2/validate/readExport.js && node --check src/v2/validate/readPoka.js && node --check src/v2/apply/index.js && node --check src/v2/apply/resolveSpec.js && node --check src/v2/apply/addImport/index.js && node --check src/v2/apply/addImport/findExisting.js && node --check src/v2/apply/addImport/pickLocalName.js && node --check src/v2/apply/addImport/renderImport.js && node --check src/v2/apply/addImport/insertImport.js && node --check src/v2/apply/addConsume/index.js && node --check src/v2/apply/addConsume/findSnippet.js && node --check src/v2/apply/addConsume/findAnchor.js && node --check src/v2/apply/addConsume/renderConsume.js && node --check src/v2/apply/addConsume/insertConsume.js && node --check src/v2/write/index.js && node --check src/v2/write/shouldWrite.js && node --check src/v2/write/writePoka.js"
+    "check": "node --check bin/cli.js && node --check src/index.js && node --check src/v1/index.js && node --check src/v1/validate/index.js && node --check src/v1/apply/index.js && node --check src/v1/apply/addImport.js && node --check src/v1/apply/addConsume.js && node --check src/v1/write/index.js && node --check src/v2/index.js && node --check src/v2/validate/index.js && node --check src/v2/validate/checkInputs.js && node --check src/v2/validate/resolveMappings.js && node --check src/v2/validate/checkFiles.js && node --check src/v2/validate/readExport.js && node --check src/v2/validate/readPoka.js && node --check src/v2/apply/index.js && node --check src/v2/apply/resolveSpec.js && node --check src/v2/apply/addImport/index.js && node --check src/v2/apply/addImport/findExisting.js && node --check src/v2/apply/addImport/pickLocalName.js && node --check src/v2/apply/addImport/renderImport.js && node --check src/v2/apply/addImport/insertImport.js && node --check src/v2/apply/addConsume/index.js && node --check src/v2/apply/addConsume/findSnippet.js && node --check src/v2/apply/addConsume/findAnchor.js && node --check src/v2/apply/addConsume/renderConsume.js && node --check src/v2/apply/addConsume/insertConsume.js && node --check src/v2/write/index.js && node --check src/v2/write/shouldWrite.js && node --check src/v2/write/writePoka.js && node --check src/v3/index.js && node --check src/v3/resolveRaka/index.js && node --check src/v3/checkExists/index.js && node --check src/v3/parseAst/index.js && node --check src/v3/analyzeRaka/index.js && node --check src/v3/checkExports/index.js && node --check src/v4/index.js && node --check src/v4/raka/index.js && node --check src/v4/raka/resolve.js && node --check src/v4/raka/exists.js && node --check src/v4/raka/parse.js && node --check src/v4/raka/analyze.js && node --check src/v4/raka/checkExport.js"
   },
   "engines": {
     "node": ">=20"
@@ -22,6 +22,8 @@
   "license": "MIT",
   "author": "KeshavSoft",
   "dependencies": {
+    "acorn": "^8.19.2",
+    "ast-knowledge": "^1.2.2",
     "estree-printer": "^1.4.2",
     "json-api-builder-input": "^1.16.3"
   }
