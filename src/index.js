@@ -1,1 +1,1 @@
-export { inspectRaka, inspectRaka as default, getAvailableKeys } from "./v4/index.js";
+export { inspectPair, inspectPair as default, studyRaka, studyPoka, validatePair, getAvailableKeys } from "./v7/index.js";
