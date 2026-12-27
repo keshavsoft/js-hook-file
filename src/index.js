@@ -1,1 +1,1 @@
-export { hookPair, hookPair as default, getDefaults } from "./v1/index.js";
+export { hookPair, hookPair as default, getAvailableKeys } from "./v2/index.js";

@@ -1,22 +1,22 @@
 # js-hook-file
 
-Hook a **`raka`** (inward source file) into a **`poka`** (outward target file) using mappings and ESTree snippets from `json-api-builder-input`.
+Hook a **`raka`** (inward) mapping key into a **`poka`** (outward) mapping key using `json-api-builder-input`.
 
-By default, `raka` is `read.js` (`input.mappings.read`) and `poka` is `app.js` (`input.mappings.app`).
+No defaults and no `.js` extensions — both `<raka>` and `<poka>` must be valid keys from `input.mappings`.
 
 ## Usage
 
 ```bash
-npx js-hook-file                  # default: read.js -> app.js
-npx js-hook-file <raka> <poka>    # custom pair, e.g. js-hook-file create.js app.js
-npx js-hook-file help             # show usage and defaults (help, -help, --help, h, -h, --h)
+npx js-hook-file <raka> <poka>    # e.g. npx js-hook-file read app
+npx js-hook-file help             # show valid keys and usage (help, -help, --help, h, -h, --h)
 ```
 
 Add `--json` for machine-readable output.
 
-## Stages (`src/v1/`)
+## Story (`src/v2/`)
 
-1. **`validate`** — confirm `raka` and `poka` exist as distinct files and `raka` exports something.
-2. **`apply`** — add `import` (collision-safe, idempotent) and `consume` (from `json-api-builder-input`, idempotent) in memory.
-3. **`write`** — write `poka` once if changed.
-# js-hook-file
+- **`validate/`** — `checkInputs` → `resolveMappings` → `checkFiles` → `readExport` → `readPoka`
+- **`apply/`** — `resolveSpec` → `addImport` (`findExisting`, `pickLocalName`, `renderImport`, `insertImport`) → `addConsume` (`findSnippet`, `findAnchor`, `renderConsume`, `insertConsume`)
+- **`write/`** — `shouldWrite` → `writePoka`
+
+`src/v1/` is preserved untouched.
