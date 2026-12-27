@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { inspectPair, getAvailableKeys } from "../src/index.js";
+import { hookPair, getAvailableKeys } from "../src/index.js";
 
 const rawArgs = process.argv.slice(2);
 const asJson = rawArgs.includes("--json");
@@ -8,8 +8,8 @@ const args = rawArgs.filter((arg) => arg !== "--json");
 const HELP_ARGS = new Set(["help", "-help", "--help", "h", "-h", "--h"]);
 if (args.some((arg) => HELP_ARGS.has(arg.toLowerCase()))) {
     const keys = getAvailableKeys();
-    console.log("js-hook-file (v7 — rakaKnowledge, pokaKnowledge, pure 2x2 validate)");
-    console.log("Builds rakaKnowledge and pokaKnowledge once, then runs pure import + consume checks (no writes yet).");
+    console.log("js-hook-file (v8 — pure AST hook driven by guidelines.json)");
+    console.log("raka -> poka -> validate -> hook (AST JSON) -> write (estree-printer).");
     console.log("No defaults and no .js extensions: pass mapping keys explicitly.");
     console.log("");
     console.log("Usage:");
@@ -31,64 +31,35 @@ if (args.length !== 2) {
 }
 
 const [raka, poka] = args;
-const result = inspectPair({ cwd: process.cwd(), raka, poka });
+const result = hookPair({ cwd: process.cwd(), raka, poka });
 
 if (asJson) {
     console.log(JSON.stringify(result, null, 2));
 } else {
-    console.log("[raka]");
-    if (!result.raka.ok) {
-        console.log(`  error:   ${result.raka.error}`);
-    } else {
-        const def = result.raka.knowledge.exports.defaultExport;
-        const s = result.raka.knowledge.summary;
-        const exportLabel = def
-            ? `default ${def.declarationType || ""} ${def.name || "(anonymous)"} (index ${def.index})`.replace(/\s+/g, " ")
-            : `${result.raka.knowledge.exports.count} export(s)`;
-        console.log(`  file:    ${result.raka.raka} (${result.raka.rakaFile})`);
-        console.log(`  ready:   ${result.raka.ready}`);
-        console.log(`  export:  ${exportLabel}`);
-        console.log(`  summary: imports=${s.importCount}, exports=${s.exportCount}, functions=${s.functionBodyCount}, variables=${s.variableCount}, routeCalls=${s.routeCallCount}`);
-    }
-
-    console.log("");
-    console.log("[poka]");
-    if (!result.poka.ok) {
-        console.log(`  error:   ${result.poka.error}`);
-    } else {
-        const h = result.poka.host;
-        const s = result.poka.knowledge.summary;
-        const imp = result.poka.knowledge.imports;
-        const topRoutes = result.poka.knowledge.routeCalls.filter((call) => call.scope === "program");
-        console.log(`  file:    ${result.poka.poka} (${result.poka.pokaFile})`);
-        console.log(`  ready:   ${result.poka.ready}`);
-        console.log(`  host:    ${h.name} = new ${h.callee}() (index ${h.index})`);
-        console.log(`  imports: count=${imp.count}, startIndex=${imp.startIndex}, endIndex=${imp.endIndex}`);
-        console.log(`  routes:  ${topRoutes.length} top-level call(s)`);
-        console.log(`  summary: imports=${s.importCount}, exports=${s.exportCount}, functions=${s.functionBodyCount}, variables=${s.variableCount}, routeCalls=${s.routeCallCount}`);
-    }
+    if (!result.raka.ok) console.error(`[raka] ${result.raka.error}`);
+    if (!result.poka.ok) console.error(`[poka] ${result.poka.error}`);
 
     if (result.validate) {
-        const v = result.validate;
-        console.log("");
-        console.log("[validate]");
-        console.log(`  inputFunctionName: ${v.inputFunctionName ?? "(none)"}`);
-        if (v.import) {
-            console.log(`  import:            ${v.import.status}`);
+        console.log(`[validate] state=${result.validate.state}, needImport=${result.validate.needImport}, needConsume=${result.validate.needConsume}`);
+        if (!result.validate.ok && result.validate.error) {
+            console.error(`[validate] ${result.validate.error}`);
         }
-        if (v.consume) {
-            const label = v.consume.method && v.consume.path
-                ? `${v.consume.status} (${v.consume.method} "${v.consume.path}")`
-                : `${v.consume.status} (${v.consume.reason})`;
-            console.log(`  consume:           ${label}`);
+    }
+
+    if (result.hook) {
+        if (!result.hook.ok) {
+            console.error(`[hook] ${result.hook.error}`);
+        } else {
+            console.log(`[hook] importInserted=${result.hook.importInserted} (index ${result.hook.importIndex}), consumeInserted=${result.hook.consumeInserted} (index ${result.hook.consumeIndex})`);
         }
-        console.log(`  state:             ${v.state}`);
-        console.log(`  needImport:        ${v.needImport}`);
-        console.log(`  needConsume:       ${v.needConsume}`);
-        console.log(`  ok:                ${v.ok}`);
-        if (v.error) {
-            console.log(`  error:             ${v.error}`);
-        }
+    }
+
+    if (result.ok) {
+        console.log(
+            result.written
+                ? `Done! Updated ${result.poka.pokaFile}.`
+                : `Nothing to update — ${result.poka.pokaFile} unchanged.`
+        );
     }
 }
 
