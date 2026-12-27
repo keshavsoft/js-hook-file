@@ -1,0 +1,28 @@
+{
+  "name": "js-hook-file",
+  "version": "1.0.0",
+  "description": "Hook a raka (inward) JS file into a poka (outward) JS file using snippets and mappings from json-api-builder-input.",
+  "type": "module",
+  "bin": {
+    "js-hook-file": "./bin/cli.js"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/cli.js",
+    "check": "node --check bin/cli.js && node --check src/index.js && node --check src/v1/index.js && node --check src/v1/validate/index.js && node --check src/v1/apply/index.js && node --check src/v1/apply/addImport.js && node --check src/v1/apply/addConsume.js && node --check src/v1/write/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "author": "KeshavSoft",
+  "dependencies": {
+    "estree-printer": "^1.4.2",
+    "json-api-builder-input": "^1.16.3"
+  }
+}
