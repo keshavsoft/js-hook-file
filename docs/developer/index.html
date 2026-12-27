@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Developer Architecture | js-hook-file</title>
+  <meta name="description" content="Detailed developer architecture for js-hook-file src/v8/, v1-v8 evolution history, dependency boundaries, and roadmap for splitting into smaller npm packages.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../user/index.html">User Guide</a></li>
+          <li><a href="../user/workflows.html">Workflows &amp; API</a></li>
+          <li><a href="./index.html" aria-current="page">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="Developer documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="./index.html" aria-current="page">Architecture Overview</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">src/v8/ Folders</p>
+        <ul class="sidebar-list">
+          <li><a href="./modules/raka.html">1. raka/ — Inward Study</a></li>
+          <li><a href="./modules/poka.html">2. poka/ — Host Study</a></li>
+          <li><a href="./modules/validate.html">3. validate/ — Pure Rules</a></li>
+          <li><a href="./modules/hook.html">4. hook/ — AST Transform</a></li>
+          <li><a href="./modules/write.html">5. write/ — Safe Output</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../user/index.html">Getting Started &amp; CLI</a></li>
+          <li><a href="../user/workflows.html">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../index.html">Docs Hub</a></li>
+          <li><a href="./index.html" aria-current="page">Developer Architecture</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">Developer Documentation · Track 2</p>
+      <h1 id="main-title" tabindex="-1">Architecture &amp; Modular Splitting Blueprint</h1>
+      <p class="lead">
+        This track documents every folder inside <code>src/v8/</code>, explains <strong>why</strong> each boundary exists, and lays the exact foundation for breaking <code>js-hook-file</code> into small, single-responsibility npm packages down the line.
+      </p>
+
+      <h2>Core design principles</h2>
+      <div class="card-grid">
+        <section class="card-simple">
+          <h3>Zero regex patching</h3>
+          <p>Every inspection and mutation runs on real ESTree JSON parsed by <code>acorn</code>, summarized by <code>ast-knowledge</code>, and printed back by <code>estree-printer</code>.</p>
+        </section>
+        <section class="card-simple">
+          <h3>Externalized truth</h3>
+          <p>File mappings, import/consume AST snippets, and placement rules (<code>guidelines.json</code>) all live in <code>json-api-builder-input</code> — not hardcoded in JS.</p>
+        </section>
+        <section class="card-simple">
+          <h3>Strict stage separation</h3>
+          <p>Reading/parsing (<code>raka/</code>, <code>poka/</code>), pure deciding (<code>validate/</code>), pure AST splicing (<code>hook/</code>), and disk writing (<code>write/</code>) never bleed into each other.</p>
+        </section>
+        <section class="card-simple">
+          <h3>Non-breaking history</h3>
+          <p><code>src/v1/</code> through <code>src/v7/</code> remain intact inside the repo; <code>src/index.js</code> is a 1-line barrel pointing at <code>./v8/index.js</code>.</p>
+        </section>
+      </div>
+
+      <h2>Dedicated module pages (one HTML page per <code>src/v8/</code> folder)</h2>
+      <div class="card-grid">
+        <a class="card" href="./modules/raka.html">
+          <span class="card-meta">Stage 1 · src/v8/raka/</span>
+          <h3>raka/</h3>
+          <p>6 files. Resolves inward mapping key, verifies file existence, parses AST, builds <code>rakaKnowledge</code>, confirms export.</p>
+          <span class="card-link-label">Open raka.html →</span>
+        </a>
+        <a class="card" href="./modules/poka.html">
+          <span class="card-meta">Stage 2 · src/v8/poka/</span>
+          <h3>poka/</h3>
+          <p>6 files. Resolves outward host key, parses AST, verifies <code>new Hono()</code> host, collects top-level variables, retains AST.</p>
+          <span class="card-link-label">Open poka.html →</span>
+        </a>
+        <a class="card" href="./modules/validate.html">
+          <span class="card-meta">Stage 3 · src/v8/validate/</span>
+          <h3>validate/</h3>
+          <p>5 files. Pure decision engine turning <code>rakaKnowledge</code> + <code>pokaKnowledge</code> into 1 of 7 explicit states.</p>
+          <span class="card-link-label">Open validate.html →</span>
+        </a>
+        <a class="card" href="./modules/hook.html">
+          <span class="card-meta">Stage 4 · src/v8/hook/</span>
+          <h3>hook/</h3>
+          <p>6 files. Pure AST JSON transformer using <code>guidelines.json</code>, cloning AST, splicing consume before import, shifting <code>loc</code>.</p>
+          <span class="card-link-label">Open hook.html →</span>
+        </a>
+        <a class="card" href="./modules/write.html">
+          <span class="card-meta">Stage 5 · src/v8/write/</span>
+          <h3>write/</h3>
+          <p>3 files. Single I/O side-effect boundary calling <code>estree-printer</code> and <code>fs.writeFileSync</code> only when <code>changed</code> is true.</p>
+          <span class="card-link-label">Open write.html →</span>
+        </a>
+      </div>
+
+      <h2>Orchestrator: <code>src/v8/index.js</code></h2>
+      <p><code>hookPair({ cwd, raka, poka })</code> coordinates all 5 folders without performing any parsing, AST traversal, or file I/O itself. It enforces three explicit short-circuit gates and strips the raw <code>poka.ast</code> object before returning the public report so CLI <code>--json</code> output stays compact and readable.</p>
+
+      <figure class="diagram-figure">
+        <svg role="img" viewBox="0 0 880 250" aria-labelledby="orch-title orch-desc">
+          <title id="orch-title">hookPair() orchestration and short-circuit gates</title>
+          <desc id="orch-desc">hookPair invokes studyRaka and studyPoka; Gate 1 stops if either fails. It passes knowledge objects to validatePair; Gate 2 stops if ok is false. It passes pokaAst and validation to hookAst; Gate 3 stops if ok is false. Finally it calls writePoka and strips poka.ast from the return report.</desc>
+          <defs>
+            <marker id="orch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <rect x="14" y="24" width="142" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"></rect>
+          <text x="85" y="48" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="13">studyRaka()</text>
+          <text x="85" y="67" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">rakaReport</text>
+
+          <rect x="14" y="106" width="142" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"></rect>
+          <text x="85" y="130" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="13">studyPoka()</text>
+          <text x="85" y="149" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">pokaReport + ast</text>
+
+          <rect x="206" y="62" width="142" height="64" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"></rect>
+          <text x="277" y="88" text-anchor="middle" fill="var(--teal-ink)" font-weight="700" font-size="13">validatePair()</text>
+          <text x="277" y="108" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">state + needs</text>
+
+          <rect x="398" y="62" width="142" height="64" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"></rect>
+          <text x="469" y="88" text-anchor="middle" fill="var(--amber-ink)" font-weight="700" font-size="13">hookAst()</text>
+          <text x="469" y="108" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">cloned AST + idx</text>
+
+          <rect x="590" y="62" width="136" height="64" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"></rect>
+          <text x="658" y="88" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="13">writePoka()</text>
+          <text x="658" y="108" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">print + 1 write</text>
+
+          <rect x="766" y="62" width="102" height="64" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"></rect>
+          <text x="817" y="88" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="13">Report</text>
+          <text x="817" y="108" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">stripAst(poka)</text>
+
+          <!-- Gate exits -->
+          <rect x="148" y="192" width="166" height="42" rx="6" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.2"></rect>
+          <text x="231" y="217" text-anchor="middle" fill="var(--red-ink)" font-size="11.5" font-weight="650">Gate 1: !raka.ok || !poka.ok</text>
+
+          <rect x="336" y="192" width="160" height="42" rx="6" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.2"></rect>
+          <text x="416" y="217" text-anchor="middle" fill="var(--red-ink)" font-size="11.5" font-weight="650">Gate 2: !validation.ok</text>
+
+          <rect x="520" y="192" width="150" height="42" rx="6" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.2"></rect>
+          <text x="595" y="217" text-anchor="middle" fill="var(--red-ink)" font-size="11.5" font-weight="650">Gate 3: !hooked.ok</text>
+
+          <g fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent)">
+            <path d="M 156 54 L 199 84" marker-end="url(#orch-arrow)"></path>
+            <path d="M 156 135 L 199 104" marker-end="url(#orch-arrow)"></path>
+            <path d="M 348 94 L 391 94" marker-end="url(#orch-arrow)"></path>
+            <path d="M 540 94 L 583 94" marker-end="url(#orch-arrow)"></path>
+            <path d="M 726 94 L 759 94" marker-end="url(#orch-arrow)"></path>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" style="color: var(--red)">
+            <path d="M 180 94 L 180 190" marker-end="url(#orch-arrow)"></path>
+            <path d="M 372 94 L 372 190" marker-end="url(#orch-arrow)"></path>
+            <path d="M 564 94 L 564 190" marker-end="url(#orch-arrow)"></path>
+          </g>
+        </svg>
+        <figcaption>Figure 1: Three short-circuit gates ensure <code>writePoka()</code> is unreachable if inspection, validation, or AST hooking fails.</figcaption>
+      </figure>
+
+      <h2>Repository layout</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="tree-label">js-hook-file directory map</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="tree-label" tabindex="0"><code class="language-text">js-hook/
+├── bin/cli.js                  # Thin CLI wrapper around hookPair + getAvailableKeys
+├── src/
+│   ├── index.js                # 1-line barrel re-exporting ./v8/index.js
+│   ├── v1/ .. v7/              # Preserved historical architectures (untouched)
+│   └── v8/
+│       ├── index.js            # 5-stage orchestrator + stripAst()
+│       ├── raka/               # Stage 1: resolve, exists, parse, analyze, checkExport
+│       ├── poka/               # Stage 2: resolve, exists, parse, analyze, checkReady
+│       ├── validate/           # Stage 3: getInputName, checkImport, checkConsume, decide
+│       ├── hook/               # Stage 4: buildImportNode, buildConsumeNode,
+│       │                       #          findImportIndex, findConsumeIndex, insertNode
+│       └── write/              # Stage 5: printAst, writeFile
+├── docs/                       # Dual documentation site (User + Developer)
+├── package.json                # npm manifest (js-hook-file@1.7.1)
+└── README.md                   # Entry point linking npm, GitHub, and docs</code></pre>
+      </figure>
+
+      <h2>Evolution timeline (<code>src/v1/</code> → <code>src/v8/</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Why each version exists — preserved in-repo for traceability</caption>
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col">Orchestrator export</th>
+              <th scope="col">Key architectural shift</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>v1</code></th><td><code>hookPair</code></td><td>Initial 3-stage pipeline (<code>validate → apply → write</code>) with defaults.</td></tr>
+            <tr><th scope="row"><code>v2</code></th><td><code>hookPair</code></td><td>Dropped defaults &amp; <code>.js</code> extensions; strict mapping keys via <code>input.mappings</code>.</td></tr>
+            <tr><th scope="row"><code>v3</code></th><td><code>inspectRaka</code></td><td>Read-only <code>raka</code> inspection introducing <code>acorn</code> + <code>ast-knowledge</code> (zero regex).</td></tr>
+            <tr><th scope="row"><code>v4</code></th><td><code>inspectRaka</code></td><td>Consolidated <code>raka</code> pipeline under <code>src/v4/raka/</code> as <code>studyRaka</code>.</td></tr>
+            <tr><th scope="row"><code>v5</code></th><td><code>inspectPair</code></td><td>Added symmetric <code>poka/</code> study module (no cross-checks or writes yet).</td></tr>
+            <tr><th scope="row"><code>v6</code></th><td><code>inspectPair</code></td><td>Added <code>validate/</code> checking whether <code>raka</code>'s export name collides in <code>poka</code>.</td></tr>
+            <tr><th scope="row"><code>v7</code></th><td><code>inspectPair</code></td><td>Made <code>validate/</code> pure (knowledge JSON only), checking both import and consume across 7 states.</td></tr>
+            <tr><th scope="row"><code>v8</code></th><td><code>hookPair</code></td><td><strong>Current.</strong> Added pure <code>hook/</code> (driven by <code>guidelines.json</code>) and isolated <code>write/</code> (<code>estree-printer</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Blueprint: splitting into smaller npm packages</h2>
+      <p>The entire motivation for keeping each folder clean is future decomposition. Below is a concrete, honest coupling audit of <code>src/v8/</code> right now so you can extract packages with zero surprises:</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Current internal coupling and extraction readiness per folder</caption>
+          <thead>
+            <tr>
+              <th scope="col">Folder</th>
+              <th scope="col">Current dependencies</th>
+              <th scope="col">Coupling notes</th>
+              <th scope="col">Suggested extraction target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>src/v8/raka/</code></th>
+              <td><code>node:fs</code>, <code>node:path</code>, <code>acorn</code>, <code>ast-knowledge</code>, <code>json-api-builder-input</code></td>
+              <td>Shares <code>resolve</code>/<code>exists</code>/<code>parse</code>/<code>analyze</code> patterns with <code>poka/</code>.</td>
+              <td>Combine shared file+AST loader into a small <code>study-js-file</code> helper, keeping <code>checkExport</code> thin.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>src/v8/poka/</code></th>
+              <td><code>node:fs</code>, <code>node:path</code>, <code>acorn</code>, <code>ast-knowledge</code>, <code>json-api-builder-input</code></td>
+              <td><code>checkReady.js</code> manually scans <code>ast.body</code> for top-level variables even though <code>ast-knowledge</code> v1.2.2 already extracts <code>variableDeclaration</code>.</td>
+              <td>Pass <code>pokaKnowledge</code> into <code>checkReady</code> or adopt <code>ast-knowledge</code> host detection; reuse shared loader with <code>raka/</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>src/v8/validate/</code></th>
+              <td><code>node:path</code>, <code>json-api-builder-input</code></td>
+              <td>Submodules (<code>getInputName</code>, <code>checkImport</code>, <code>checkConsume</code>, <code>decide</code>) have <strong>zero imports</strong>! Only <code>validate/index.js</code> imports <code>json-api-builder-input</code>.</td>
+              <td><strong>Easiest split.</strong> Pass <code>consumeSnippet</code> as a param to remove the <code>json-api-builder-input</code> dependency completely.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>src/v8/hook/</code></th>
+              <td><code>json-api-builder-input</code></td>
+              <td><code>insertNode.js</code>, <code>findImportIndex.js</code>, and <code>findConsumeIndex.js</code> have <strong>zero imports</strong>! Only <code>index.js</code>, <code>buildImportNode.js</code>, and <code>buildConsumeNode.js</code> read <code>input</code>.</td>
+              <td><strong>High reuse.</strong> Extract <code>insertNode</code> (<code>estree-splice</code>) as a zero-dep utility usable by browsers, Monaco playgrounds, and other builders.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>src/v8/write/</code></th>
+              <td><code>node:fs</code>, <code>estree-printer</code></td>
+              <td>Only 18 + 5 + 5 = 28 lines total.</td>
+              <td>Keep inside orchestrator CLI packages (or pair with dry-run flags) — probably too tiny to merit its own npm package.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <p><strong>Key architectural move before splitting: dependency injection</strong></p>
+        <p>Right now, 4 folders import <code>json-api-builder-input</code> directly (<code>raka/resolve.js</code>, <code>poka/resolve.js</code>, <code>validate/index.js</code>, <code>hook/index.js</code> + <code>build*.js</code>). Passing <code>{ mappings, importTemplate, consumeSnippet, guidelines }</code> into those functions lets every extracted package become pure, browser-compatible, and testable without pulling the entire input registry.</p>
+      </div>
+
+      <h2>Publish-readiness notes (for when you resume publishing)</h2>
+      <ul>
+        <li><code>package.json</code> <code>"files"</code> currently includes <code>["bin", "src", "README.md"]</code> — add <code>"docs"</code> if you want docs shipped inside the npm tarball too.</li>
+        <li><code>package.json</code> currently omits <code>"homepage"</code>, <code>"repository"</code>, <code>"bugs"</code>, and <code>"keywords"</code> (unlike <code>ast-knowledge</code> and <code>json-api-builder-input</code>).</li>
+        <li>There is currently a syntax-check script (<code>npm run check</code>) covering <code>bin/cli.js</code> and <code>src/v1..v8</code>, but no automated <code>node --test</code> unit test suite yet — ideal to add per-folder before extracting packages.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="../user/workflows.html">
+          <span class="pager-dir">← Previous Track</span>
+          <span class="pager-label">Workflows, API &amp; Testing</span>
+        </a>
+        <a href="./modules/raka.html">
+          <span class="pager-dir">Next Module →</span>
+          <span class="pager-label">1. src/v8/raka/</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../user/index.html">User Guide</a></li>
+        <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm</a></li>
+        <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

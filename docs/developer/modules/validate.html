@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>src/v8/validate/ | Developer Docs — js-hook-file</title>
+  <meta name="description" content="Detailed module reference for src/v8/validate/: the pure decision engine operating strictly on rakaKnowledge and pokaKnowledge JSON.">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script src="../../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../../index.html">Overview</a></li>
+          <li><a href="../../user/index.html">User Guide</a></li>
+          <li><a href="../../user/workflows.html">Workflows &amp; API</a></li>
+          <li><a href="../index.html" aria-current="page">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="Developer documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../index.html">Architecture Overview</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">src/v8/ Folders</p>
+        <ul class="sidebar-list">
+          <li><a href="./raka.html">1. raka/ — Inward Study</a></li>
+          <li><a href="./poka.html">2. poka/ — Host Study</a></li>
+          <li><a href="./validate.html" aria-current="page">3. validate/ — Pure Rules</a></li>
+          <li><a href="./hook.html">4. hook/ — AST Transform</a></li>
+          <li><a href="./write.html">5. write/ — Safe Output</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../../user/index.html">Getting Started &amp; CLI</a></li>
+          <li><a href="../../user/workflows.html">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../../index.html">Docs Hub</a></li>
+          <li><a href="../index.html">Developer Docs</a></li>
+          <li><a href="./validate.html" aria-current="page">validate/</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">Stage 3 of 5 · src/v8/validate/</p>
+      <h1 id="main-title" tabindex="-1"><code>validate/</code> — Pure Decision Engine</h1>
+      <p class="lead">
+        Operates strictly on JSON (<code>rakaKnowledge</code>, <code>pokaKnowledge</code>, and the optional <code>consumeSnippet</code> metadata) — zero JS parsing, zero AST mutation, zero filesystem access.
+      </p>
+
+      <ul class="pill-row">
+        <li class="pill teal">Pure JSON logic</li>
+        <li class="pill">5 files (4 zero-import)</li>
+        <li class="pill accent">Exports: <code>validatePair</code></li>
+      </ul>
+
+      <h2>Why this folder is important</h2>
+      <p>Separating <strong>deciding</strong> from <strong>mutating</strong> is the single biggest reason <code>v7</code>/<code>v8</code> is easy to reason about and extract into its own package:</p>
+      <ul>
+        <li>Every submodule (<code>getInputName.js</code>, <code>checkImport.js</code>, <code>checkConsume.js</code>, <code>decide.js</code>) is a 100% deterministic, zero-import pure function — trivial to unit test or run in a browser.</li>
+        <li>It protects against silent bugs: duplicate imports, duplicate route calls, anonymous default exports, and identifier collisions across imports, functions, and top-level variables.</li>
+        <li>It preserves existing user import aliases by capturing <code>sameFile.locals?.[0]</code>.</li>
+      </ul>
+
+      <h2>Internal decision flow</h2>
+      <figure class="diagram-figure">
+        <svg role="img" viewBox="0 0 820 155" aria-labelledby="val-svg-title">
+          <title id="val-svg-title">validatePair internal pure decision flow</title>
+          <defs>
+            <marker id="val-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--teal)">
+            <path d="M 186 78 L 222 44" marker-end="url(#val-arr)"></path>
+            <path d="M 186 78 L 222 112" marker-end="url(#val-arr)"></path>
+            <path d="M 454 44 L 494 74" marker-end="url(#val-arr)"></path>
+            <path d="M 454 112 L 494 82" marker-end="url(#val-arr)"></path>
+            <path d="M 656 78 L 690 78" marker-end="url(#val-arr)"></path>
+          </g>
+          <rect x="12" y="46" width="174" height="64" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4"></rect>
+          <text x="99" y="72" text-anchor="middle" fill="var(--teal-ink)" font-weight="700" font-size="12.5">getInputName.js</text>
+          <text x="99" y="92" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">named default export</text>
+
+          <rect x="228" y="14" width="226" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="341" y="39" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="12.5">checkImport.js</text>
+          <text x="341" y="57" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">absent | same-file | collision</text>
+
+          <rect x="228" y="84" width="226" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="341" y="109" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="12.5">checkConsume.js</text>
+          <text x="341" y="127" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">absent | present | no-snippet</text>
+
+          <rect x="500" y="46" width="156" height="64" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4"></rect>
+          <text x="578" y="72" text-anchor="middle" fill="var(--amber-ink)" font-weight="700" font-size="12.5">decide.js</text>
+          <text x="578" y="92" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">1 of 7 states</text>
+
+          <rect x="696" y="46" width="112" height="64" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.4"></rect>
+          <text x="752" y="72" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="12.5">Plan</text>
+          <text x="752" y="92" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">needImport/Consume</text>
+        </svg>
+        <figcaption>Figure 1: If <code>getInputName</code> fails, <code>validatePair</code> returns early with <code>state: "invalid-raka"</code>.</figcaption>
+      </figure>
+
+      <h2>File-by-file breakdown</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Every file inside <code>src/v8/validate/</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Imports</th>
+              <th scope="col">Exact behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>index.js</code></th>
+              <td><code>node:path</code>, <code>json-api-builder-input</code>, local siblings</td>
+              <td>Computes POSIX-normalized relative import spec via <code>toImportSpec(rakaPath, pokaPath)</code> (prefixing <code>./</code> if needed), looks up <code>input?.snippets?.crud?.[rakaKey]?.consume ?? input?.snippets?.[rakaKey]?.consume ?? null</code>, and orchestrates the 4 pure submodules.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>getInputName.js</code></th>
+              <td>None (pure)</td>
+              <td>Reads <code>rakaKnowledge?.exports?.defaultExport</code>. Fails if missing or if <code>defaultExport.name</code> is empty (anonymous default export).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>checkImport.js</code></th>
+              <td>None (pure)</td>
+              <td>
+                Checks <code>pokaKnowledge.imports.items</code> first for <code>item.source === expectedSpec</code> (returns <code>"same-file"</code> with <code>localName: item.locals?.[0] ?? null</code>). Otherwise checks collisions across:
+                <ol>
+                  <li>other imports' <code>locals</code> (<code>"imports"</code>),</li>
+                  <li><code>pokaKnowledge.functionBodies</code> names (<code>"functions"</code>),</li>
+                  <li>top-level <code>variableNames</code> (<code>"variables"</code>).</li>
+                </ol>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>checkConsume.js</code></th>
+              <td>None (pure)</td>
+              <td>If no <code>consumeSnippet</code> exists, returns <code>"no-snippet"</code>. Otherwise extracts <code>method</code> (<code>expression.callee.property.name</code>) and <code>routePath</code> (<code>expression.arguments[0].value</code>) from the snippet AST and matches <code>pokaKnowledge.routeCalls</code> where <code>scope === "program"</code>, <code>object === hostName</code>, <code>method</code>, and <code>path</code> all match.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>decide.js</code></th>
+              <td>None (pure)</td>
+              <td>Combines <code>importCheck.status</code> and <code>consumeCheck.status</code> into one explicit state object with <code>ok</code>, <code>state</code>, <code>needImport</code>, <code>needConsume</code>, and optional <code>error</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Complete state transition matrix (<code>decide.js</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>All combinations emitted by <code>decide()</code> (plus early <code>invalid-raka</code> from <code>index.js</code>)</caption>
+          <thead>
+            <tr>
+              <th scope="col"><code>import.status</code></th>
+              <th scope="col"><code>consume.status</code></th>
+              <th scope="col">Resulting <code>state</code></th>
+              <th scope="col"><code>ok</code></th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>(no named default export)</td><td>—</td><td><code>invalid-raka</code></td><td><code>false</code></td><td>Stop (Gate 2)</td></tr>
+            <tr><td><code>collision</code></td><td>any</td><td><code>name-collision</code></td><td><code>false</code></td><td>Stop (Gate 2)</td></tr>
+            <tr><td><code>absent</code></td><td><code>no-snippet</code></td><td><code>missing-import-no-consume-snippet</code></td><td><code>true</code></td><td>Insert import only</td></tr>
+            <tr><td><code>same-file</code></td><td><code>no-snippet</code></td><td><code>imported-no-consume-snippet</code></td><td><code>true</code></td><td>No-op</td></tr>
+            <tr><td><code>absent</code></td><td><code>absent</code></td><td><code>missing-both</code></td><td><code>true</code></td><td>Insert consume, then import</td></tr>
+            <tr><td><code>same-file</code></td><td><code>absent</code></td><td><code>missing-consume</code></td><td><code>true</code></td><td>Insert consume (reuse <code>localName</code>)</td></tr>
+            <tr><td><code>absent</code></td><td><code>present</code></td><td><code>missing-import</code></td><td><code>true</code></td><td>Insert import only</td></tr>
+            <tr><td><code>same-file</code></td><td><code>present</code></td><td><code>already-hooked</code></td><td><code>true</code></td><td>No-op</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Notes for future package extraction</h2>
+      <div class="callout teal">
+        <p><strong>Strongest standalone package candidate</strong></p>
+        <p>Four of the five files in <code>src/v8/validate/</code> already have zero imports. Move <code>toImportSpec</code> and <code>getConsumeSnippet</code> up to the caller (pass <code>expectedSpec</code> and <code>consumeSnippet</code> into <code>validatePair</code>) and this entire folder becomes a 100% browser-safe, zero-dependency npm package.</p>
+      </div>
+      <ul>
+        <li><strong>Edge case to test:</strong> if <code>import.status === "same-file"</code> and the file uses a namespace/side-effect import with empty <code>locals</code>, <code>localName</code> is <code>null</code> (in which case <code>hook/index.js</code> falls back to <code>validation.inputFunctionName</code>).</li>
+        <li><strong>Scope nuance:</strong> <code>checkConsume.js</code> intentionally checks only <code>call.scope === "program"</code>, ignoring route calls defined inside helper functions.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="./poka.html">
+          <span class="pager-dir">← Previous Module</span>
+          <span class="pager-label">2. src/v8/poka/</span>
+        </a>
+        <a href="./hook.html">
+          <span class="pager-dir">Next Module →</span>
+          <span class="pager-label">4. src/v8/hook/</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Developer Docs</a></li>
+        <li><a href="../../user/index.html">User Guide</a></li>
+        <li><a href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer">json-api-builder-input</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

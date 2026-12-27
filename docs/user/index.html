@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Guide | js-hook-file</title>
+  <meta name="description" content="Complete user guide for running js-hook-file via npx or npm, valid mapping keys, flags, exit codes, and before/after examples.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="./index.html" aria-current="page">User Guide</a></li>
+          <li><a href="./workflows.html">Workflows &amp; API</a></li>
+          <li><a href="../developer/index.html">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="User documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="./index.html" aria-current="page">Getting Started &amp; CLI</a></li>
+          <li><a href="./workflows.html">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../developer/index.html">Architecture Overview</a></li>
+          <li><a href="../developer/modules/raka.html">src/v8/raka/</a></li>
+          <li><a href="../developer/modules/poka.html">src/v8/poka/</a></li>
+          <li><a href="../developer/modules/validate.html">src/v8/validate/</a></li>
+          <li><a href="../developer/modules/hook.html">src/v8/hook/</a></li>
+          <li><a href="../developer/modules/write.html">src/v8/write/</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Package Links</p>
+        <ul class="sidebar-list">
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">js-hook-file on npm ↗</a></li>
+          <li><a href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer">json-api-builder-input ↗</a></li>
+          <li><a href="https://www.npmjs.com/package/ast-knowledge" target="_blank" rel="noopener noreferrer">ast-knowledge ↗</a></li>
+          <li><a href="https://www.npmjs.com/package/estree-printer" target="_blank" rel="noopener noreferrer">estree-printer ↗</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../index.html">Docs Hub</a></li>
+          <li><a href="./index.html" aria-current="page">User Guide</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">User Documentation · Track 1</p>
+      <h1 id="main-title" tabindex="-1">Getting Started &amp; CLI Reference</h1>
+      <p class="lead">
+        Learn how to hook a single source file (<code>raka</code>) into a target host file (<code>poka</code>) safely using <code>npx js-hook-file</code> or a local npm installation — without editing imports or route calls by hand.
+      </p>
+
+      <h2>What are <code>raka</code> and <code>poka</code>?</h2>
+      <div class="card-grid two-col">
+        <section class="card-simple">
+          <h3><code>raka</code> — the inward file</h3>
+          <p>The file coming <em>in</em> to be imported and called. For example, <code>read</code> maps to <code>read.js</code> and must export a named default function (like <code>export default function read(c)</code>).</p>
+        </section>
+        <section class="card-simple">
+          <h3><code>poka</code> — the outward host</h3>
+          <p>The target file receiving the import and consume call. For example, <code>app</code> maps to <code>app.js</code> or <code>routes</code> maps to <code>routes.js</code>, and must declare a <code>new Hono()</code> instance.</p>
+        </section>
+      </div>
+
+      <h2>Prerequisites</h2>
+      <ul>
+        <li><strong>Node.js &gt;= 20</strong> (ESM package: <code>"type": "module"</code>).</li>
+        <li><strong>npm / npx</strong> access to <a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer"><code>js-hook-file</code></a> (which pulls <a href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer"><code>json-api-builder-input@^1.17.1</code></a> containing <code>snippets.routes.guidelines</code>).</li>
+        <li>A target project folder (your current working directory, <code>process.cwd()</code>) containing both the resolved <code>raka</code> and <code>poka</code> files.</li>
+      </ul>
+
+      <h2>Install or run directly with <code>npx</code></h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="cli-install-label">Recommended: run via npx (no global install needed)</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="cli-install-label" tabindex="0"><code class="language-bash"># Zero-install usage via npx
+npx js-hook-file &lt;raka&gt; &lt;poka&gt;
+
+# Or install locally in a tooling repo
+npm install js-hook-file</code></pre>
+      </figure>
+
+      <div class="callout amber">
+        <p><strong>No defaults and no <code>.js</code> extensions</strong></p>
+        <p>Both arguments are strictly required mapping keys from <code>json-api-builder-input</code>. Passing <code>read.js</code> instead of <code>read</code>, or passing fewer or more than 2 keys, exits with code <code>1</code> and tells you which keys are valid.</p>
+      </div>
+
+      <h2>CLI syntax &amp; flags</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="cli-examples-label">Common CLI invocations</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="cli-examples-label" tabindex="0"><code class="language-bash"># Hook read.js into app.js
+npx js-hook-file read app
+
+# Hook create.js into routes.js
+npx js-hook-file create routes
+
+# Emit machine-readable JSON (great for CI scripts, editors, or Studio UIs)
+npx js-hook-file read app --json
+
+# Print version banner and live list of valid keys from json-api-builder-input
+npx js-hook-file help</code></pre>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>All supported CLI flags and help aliases (<code>bin/cli.js</code>)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Flag / Argument</th>
+              <th scope="col">Behavior</th>
+              <th scope="col">Exit Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>&lt;raka&gt; &lt;poka&gt;</code></th>
+              <td>Runs the full <code>v8</code> pipeline on <code>process.cwd()</code> and prints stage summaries.</td>
+              <td><code>0</code> on success, <code>1</code> on error or name collision</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>--json</code></th>
+              <td>Suppresses human text lines and prints the full structured result object as indented JSON (note: <code>poka.ast</code> is stripped from output).</td>
+              <td><code>0</code> on success, <code>1</code> on failure</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>help</code>, <code>-help</code>, <code>--help</code>, <code>h</code>, <code>-h</code>, <code>--h</code></th>
+              <td>Prints usage, pipeline overview, and the live key list from <code>getAvailableKeys()</code> (case-insensitive check).</td>
+              <td><code>0</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Any other argument count</th>
+              <td>Prints <code>Expected exactly two mapping keys: &lt;raka&gt; &lt;poka&gt;</code> to stderr.</td>
+              <td><code>1</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Valid mapping keys</h2>
+      <p>Keys come directly from <code>input.mappings</code> in <a href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer"><code>json-api-builder-input</code></a> (zero hardcoded file names in <code>js-hook-file</code>). Current keys in <code>v17</code> (inherited from <code>v16/mappings.json</code>):</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Current mapping keys exported by <code>json-api-builder-input</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">Key</th>
+              <th scope="col">Mapped file</th>
+              <th scope="col">Typical role</th>
+              <th scope="col">Has CRUD consume snippet?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>app</code></th><td><code>app.js</code></td><td>Outward host (<code>poka</code>)</td><td>—</td></tr>
+            <tr><th scope="row"><code>routes</code></th><td><code>routes.js</code></td><td>Outward host (<code>poka</code>) or inward router</td><td>No (import-only)</td></tr>
+            <tr><th scope="row"><code>endpoints</code></th><td><code>end-points.js</code></td><td>Inward module (<code>raka</code>)</td><td>No (import-only)</td></tr>
+            <tr><th scope="row"><code>create</code></th><td><code>create.js</code></td><td>Inward CRUD handler (<code>raka</code>)</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>read</code></th><td><code>read.js</code></td><td>Inward CRUD handler (<code>raka</code>)</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>update</code></th><td><code>update.js</code></td><td>Inward CRUD handler (<code>raka</code>)</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>delete</code></th><td><code>delete.js</code></td><td>Inward CRUD handler (<code>raka</code>)</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>createAndRedirect</code></th><td><code>createAndRedirect.js</code></td><td>Inward helper/handler (<code>raka</code>)</td><td>No (import-only unless added in input)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Always run <code>npx js-hook-file help</code> to see the exact live key list for whichever version of <code>json-api-builder-input</code> is resolved in your install.</p>
+
+      <h2>What happens when you run <code>npx js-hook-file read app</code>?</h2>
+      <p>Suppose <code>read.js</code> has a named default export <code>export default function read(c) { ... }</code> and <code>app.js</code> creates <code>const app = new Hono();</code>.</p>
+
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="before-label">app.js — before running js-hook-file</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="before-label" tabindex="0"><code class="language-js">import { Hono } from "hono";
+
+const app = new Hono();
+
+export default app;</code></pre>
+      </figure>
+
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="after-label">app.js — after running: npx js-hook-file read app</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="after-label" tabindex="0"><code class="language-js">import { Hono } from "hono";
+import read from "./read.js";
+
+const app = new Hono();
+
+app.get("/read", read);
+
+export default app;</code></pre>
+      </figure>
+
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="output-label">Expected CLI output (first run vs second run)</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="output-label" tabindex="0"><code class="language-text"># First run (inserts consume at higher index first, then import)
+[validate] state=missing-both, needImport=true, needConsume=true
+[hook] importInserted=true (index 1), consumeInserted=true (index 3)
+Done! Updated app.js.
+
+# Second run (idempotent — zero disk writes)
+[validate] state=already-hooked, needImport=false, needConsume=false
+[hook] importInserted=false (index -1), consumeInserted=false (index -1)
+Nothing to update — app.js unchanged.</code></pre>
+      </figure>
+
+      <h2>What makes this safe by default?</h2>
+      <ul>
+        <li><strong>Idempotent:</strong> running the same command twice never duplicates imports or routes, and never writes to disk when nothing changed.</li>
+        <li><strong>Collision-aware:</strong> if <code>read</code> is already used by another import, function declaration, or top-level variable in <code>app.js</code>, the command stops with <code>state=name-collision</code> and leaves the file untouched.</li>
+        <li><strong>Alias-aware:</strong> if <code>./read.js</code> is already imported under a custom local name (for example <code>import listItems from "./read.js"</code>), <code>js-hook-file</code> reuses <code>listItems</code> when inserting the route call.</li>
+        <li><strong>Host-variable-aware:</strong> if your host file declares <code>const api = new Hono()</code> instead of <code>app</code>, the generated call automatically uses <code>api.get("/read", read)</code>.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="../index.html">
+          <span class="pager-dir">← Previous</span>
+          <span class="pager-label">Documentation Hub</span>
+        </a>
+        <a href="./workflows.html">
+          <span class="pager-dir">Next →</span>
+          <span class="pager-label">Workflows, API &amp; Testing</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../developer/index.html">Developer Docs</a></li>
+        <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm</a></li>
+        <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

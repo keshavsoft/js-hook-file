@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation Hub | js-hook-file</title>
+  <meta name="description" content="User and Developer documentation for js-hook-file (v8 pure AST hooking driven by json-api-builder-input guidelines).">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="./index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="./index.html" aria-current="page">Overview</a></li>
+          <li><a href="./user/index.html">User Guide</a></li>
+          <li><a href="./user/workflows.html">Workflows &amp; API</a></li>
+          <li><a href="./developer/index.html">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell">
+    <main class="doc-main wide" id="content">
+      <section class="hero-panel">
+        <p class="eyebrow">KeshavSoft · JSON API Builder Foundation</p>
+        <h1 id="main-title" tabindex="-1">Pure AST hooking between <code>raka</code> and <code>poka</code> files.</h1>
+        <p class="lead">
+          <code>js-hook-file</code> wires an inward ES module (<strong>raka</strong>, such as <code>read.js</code>) into an outward host module (<strong>poka</strong>, such as <code>app.js</code> or <code>routes.js</code>) using zero regex — only <code>acorn</code>, <code>ast-knowledge</code>, <code>json-api-builder-input</code> guidelines, and <code>estree-printer</code>.
+        </p>
+        <ul class="pill-row">
+          <li class="pill accent">v8 pure AST pipeline</li>
+          <li class="pill teal">Node.js &gt;= 20 · ESM</li>
+          <li class="pill">Zero defaults · Explicit keys</li>
+          <li class="pill">Single safe write boundary</li>
+          <li class="pill">MIT License</li>
+        </ul>
+        <div class="actions">
+          <a class="btn primary" href="./user/index.html">Start with User Guide</a>
+          <a class="btn" href="./developer/index.html">Explore Developer Architecture</a>
+          <a class="btn" href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">View on npm ↗</a>
+          <a class="btn" href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+        </div>
+      </section>
+
+      <h2>Choose your documentation track</h2>
+      <p>This documentation is intentionally split into two tracks: one for using the CLI and API from npm, and one for understanding every folder in <code>src/v8/</code> as the foundation for splitting this repository into smaller standalone packages later.</p>
+
+      <div class="card-grid two-col">
+        <a class="card" href="./user/index.html">
+          <span class="card-meta">Track 1 · User Documentation</span>
+          <h3>User Guide &amp; CLI Reference</h3>
+          <p>Run <code>npx js-hook-file &lt;raka&gt; &lt;poka&gt;</code>, inspect valid mapping keys, understand exit codes, follow the npm-only testing checklist, and integrate programmatically.</p>
+          <span class="card-link-label">Open User Guide →</span>
+        </a>
+        <a class="card" href="./developer/index.html">
+          <span class="card-meta">Track 2 · Developer Documentation</span>
+          <h3>Developer Architecture &amp; Module Specs</h3>
+          <p>Deep dive into the 5-stage <code>src/v8/</code> architecture, the <code>v1 → v8</code> evolution history, package-splitting blueprint, and dedicated pages for every folder in <code>src/v8/</code>.</p>
+          <span class="card-link-label">Open Developer Docs →</span>
+        </a>
+      </div>
+
+      <h2>Try it from npm right now</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="quick-cmd-label">Run via npx inside a generated API project</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="quick-cmd-label" tabindex="0"><code class="language-bash">npx js-hook-file help
+npx js-hook-file read app
+npx js-hook-file read app --json</code></pre>
+      </figure>
+
+      <h2>The 5-stage <code>src/v8/</code> pipeline at a glance</h2>
+      <figure class="diagram-figure">
+        <svg role="img" viewBox="0 0 880 180" aria-labelledby="pipeline-svg-title pipeline-svg-desc">
+          <title id="pipeline-svg-title">js-hook-file v8 five-stage pipeline</title>
+          <desc id="pipeline-svg-desc">Stage 1 raka and Stage 2 poka both parse and analyze files in parallel using acorn and ast-knowledge, feed into Stage 3 validate (pure decision engine), then Stage 4 hook (AST JSON to AST JSON using guidelines.json), and finally Stage 5 write (estree-printer and single disk write).</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent)">
+            <path d="M 160 52 L 222 82" marker-end="url(#arrow)"></path>
+            <path d="M 160 128 L 222 98" marker-end="url(#arrow)"></path>
+            <path d="M 386 90 L 442 90" marker-end="url(#arrow)"></path>
+            <path d="M 606 90 L 662 90" marker-end="url(#arrow)"></path>
+          </g>
+
+          <rect x="10" y="20" width="150" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"></rect>
+          <text x="85" y="46" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="14">1. raka/</text>
+          <text x="85" y="66" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5">Study inward file</text>
+
+          <rect x="10" y="98" width="150" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"></rect>
+          <text x="85" y="124" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="14">2. poka/</text>
+          <text x="85" y="144" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5">Study outward host</text>
+
+          <rect x="230" y="55" width="156" height="70" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"></rect>
+          <text x="308" y="83" text-anchor="middle" fill="var(--teal-ink)" font-weight="700" font-size="14">3. validate/</text>
+          <text x="308" y="103" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5">Pure state decision</text>
+
+          <rect x="450" y="55" width="156" height="70" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"></rect>
+          <text x="528" y="83" text-anchor="middle" fill="var(--amber-ink)" font-weight="700" font-size="14">4. hook/</text>
+          <text x="528" y="103" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5">AST JSON → AST JSON</text>
+
+          <rect x="670" y="55" width="196" height="70" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"></rect>
+          <text x="768" y="83" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">5. write/</text>
+          <text x="768" y="103" text-anchor="middle" fill="var(--ink-secondary)" font-size="11.5">estree-printer + 1 write</text>
+        </svg>
+        <figcaption>Figure 1: Each stage inside <code>src/v8/</code> maps cleanly to a folder that can evolve or be extracted into a focused npm package.</figcaption>
+      </figure>
+
+      <div class="card-grid">
+        <a class="card" href="./developer/modules/raka.html">
+          <span class="card-meta">src/v8/raka/</span>
+          <h3>raka</h3>
+          <p>Resolves the inward key, checks disk existence, parses ESTree AST, analyzes via <code>ast-knowledge</code>, and verifies exports.</p>
+          <span class="card-link-label">Module deep dive →</span>
+        </a>
+        <a class="card" href="./developer/modules/poka.html">
+          <span class="card-meta">src/v8/poka/</span>
+          <h3>poka</h3>
+          <p>Resolves and parses the outward host file, checks for a <code>new Hono()</code> instance, collects top-level variables, and retains AST.</p>
+          <span class="card-link-label">Module deep dive →</span>
+        </a>
+        <a class="card" href="./developer/modules/validate.html">
+          <span class="card-meta">src/v8/validate/</span>
+          <h3>validate</h3>
+          <p>Pure decision engine checking default export name, import status, consume status, and emitting 1 of 7 explicit states.</p>
+          <span class="card-link-label">Module deep dive →</span>
+        </a>
+        <a class="card" href="./developer/modules/hook.html">
+          <span class="card-meta">src/v8/hook/</span>
+          <h3>hook</h3>
+          <p>Clones AST, builds snippet nodes, inserts consume before import using <code>guidelines.json</code>, and re-anchors <code>loc</code> lines.</p>
+          <span class="card-link-label">Module deep dive →</span>
+        </a>
+        <a class="card" href="./developer/modules/write.html">
+          <span class="card-meta">src/v8/write/</span>
+          <h3>write</h3>
+          <p>Only side-effect boundary. Prints AST with <code>estree-printer</code> and writes once only when <code>changed === true</code>.</p>
+          <span class="card-link-label">Module deep dive →</span>
+        </a>
+      </div>
+
+      <h2>Connected npm packages</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Dependencies and sibling packages in the KeshavSoft JSON API Builder ecosystem</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Role</th>
+              <th scope="col">Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>js-hook-file</code></th>
+              <td>This package — hooks one <code>raka</code> key into one <code>poka</code> key using pure AST transforms.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>json-api-builder-input</code></th>
+              <td>Runtime dependency (<code>^1.17.1</code>) — mappings, AST snippets, and <code>routes.guidelines</code>.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/json-api-builder-input" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/json-api-builder-input" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+                <a href="https://keshavsoft.github.io/json-api-builder-input/" target="_blank" rel="noopener noreferrer">Docs</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>ast-knowledge</code></th>
+              <td>Runtime dependency (<code>^1.2.2</code>) — pure ESTree AST structural analyzer.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/ast-knowledge" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/ast-knowledge" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+                <a href="https://keshavsoft.github.io/ast-knowledge/" target="_blank" rel="noopener noreferrer">Docs</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>estree-printer</code></th>
+              <td>Runtime dependency (<code>^1.4.2</code>) — converts modified ESTree JSON back into JS code.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/estree-printer" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/estree-printer" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>acorn</code></th>
+              <td>Runtime dependency (<code>^8.19.2</code>) — parses JS source files into ESTree JSON with <code>locations: true</code>.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/acorn" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/acornjs/acorn" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>json-api-builder-init</code></th>
+              <td>Ecosystem step 1 — scaffolds starter files (<code>package.json</code>, <code>app.js</code>, <code>.env</code>, folders).</td>
+              <td>
+                <a href="https://www.npmjs.com/package/json-api-builder-init" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/json-api-builder-init" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+                <a href="https://keshavsoft.github.io/json-api-builder-init/" target="_blank" rel="noopener noreferrer">Docs</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>json-api-builder-templates-app</code></th>
+              <td>Ecosystem step 2 — places app-layer templates (<code>routes.js</code>, CRUD, handlers, dataStore).</td>
+              <td>
+                <a href="https://www.npmjs.com/package/json-api-builder-templates-app" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/json-api-builder-templates-app" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+                <a href="https://keshavsoft.github.io/json-api-builder-templates-app/" target="_blank" rel="noopener noreferrer">Docs</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>json-api-builder-templates-app-crud</code></th>
+              <td>Focused CRUD template placer from <code>input.templates.crud</code>.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/json-api-builder-templates-app-crud" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/json-api-builder-templates-app-crud" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>json-api-builder-hook-app</code></th>
+              <td>Batch orchestrator — discovers and hooks all eligible files into <code>app.js</code>.</td>
+              <td>
+                <a href="https://www.npmjs.com/package/json-api-builder-hook-app" target="_blank" rel="noopener noreferrer">npm</a> ·
+                <a href="https://github.com/keshavsoft/json-api-builder-hook-app" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+                <a href="https://keshavsoft.github.io/json-api-builder-hook-app/" target="_blank" rel="noopener noreferrer">Docs</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="./user/index.html">User Guide</a></li>
+        <li><a href="./developer/index.html">Developer Docs</a></li>
+        <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm</a></li>
+        <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>src/v8/write/ | Developer Docs — js-hook-file</title>
+  <meta name="description" content="Detailed module reference for src/v8/write/: the single isolated side-effect boundary printing AST JSON via estree-printer and writing to disk once.">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script src="../../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../../index.html">Overview</a></li>
+          <li><a href="../../user/index.html">User Guide</a></li>
+          <li><a href="../../user/workflows.html">Workflows &amp; API</a></li>
+          <li><a href="../index.html" aria-current="page">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="Developer documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../index.html">Architecture Overview</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">src/v8/ Folders</p>
+        <ul class="sidebar-list">
+          <li><a href="./raka.html">1. raka/ — Inward Study</a></li>
+          <li><a href="./poka.html">2. poka/ — Host Study</a></li>
+          <li><a href="./validate.html">3. validate/ — Pure Rules</a></li>
+          <li><a href="./hook.html">4. hook/ — AST Transform</a></li>
+          <li><a href="./write.html" aria-current="page">5. write/ — Safe Output</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../../user/index.html">Getting Started &amp; CLI</a></li>
+          <li><a href="../../user/workflows.html">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../../index.html">Docs Hub</a></li>
+          <li><a href="../index.html">Developer Docs</a></li>
+          <li><a href="./write.html" aria-current="page">write/</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">Stage 5 of 5 · src/v8/write/</p>
+      <h1 id="main-title" tabindex="-1"><code>write/</code> — Single Safe Output Boundary</h1>
+      <p class="lead">
+        The only folder in <code>src/v8/</code> allowed to mutate the filesystem. It prints the updated ESTree JSON via <code>estree-printer</code> and performs at most one UTF-8 write — strictly when <code>hookResult.ok &amp;&amp; hookResult.changed</code>.
+      </p>
+
+      <ul class="pill-row">
+        <li class="pill red">Side-effect boundary</li>
+        <li class="pill">3 files (28 lines total)</li>
+        <li class="pill accent">Exports: <code>writePoka</code></li>
+      </ul>
+
+      <h2>Why this folder is important</h2>
+      <p>Keeping disk I/O isolated in a tiny 3-file folder guarantees powerful safety and reuse properties:</p>
+      <ul>
+        <li><strong>Zero accidental writes:</strong> if <code>state === "already-hooked"</code> or <code>state === "imported-no-consume-snippet"</code>, <code>hookResult.changed</code> is <code>false</code>, so neither <code>estree-printer</code> nor <code>fs.writeFileSync</code> runs. The file's timestamp and formatting stay untouched.</li>
+        <li><strong>Single write guarantee:</strong> even when both <code>consume</code> and <code>import</code> are inserted, <code>pokaFile</code> is printed and written once — never half-updated.</li>
+        <li><strong>Browser / Studio / Dry-Run ready:</strong> any caller that wants a preview diff or Monaco editor update simply calls <code>studyRaka</code> → <code>studyPoka</code> → <code>validatePair</code> → <code>hookAst</code> → <code>printAst</code> and skips <code>writeFile</code> entirely.</li>
+      </ul>
+
+      <h2>File-by-file breakdown</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Every file inside <code>src/v8/write/</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Imports</th>
+              <th scope="col">Exact behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>index.js</code></th>
+              <td>Local siblings only</td>
+              <td>Exports <code>writePoka(pokaPath, hookResult)</code>. Guards <code>if (!hookResult?.ok || !hookResult.changed) return { written: false };</code>, then runs <code>printAst(hookResult.ast)</code> followed by <code>writeFile(pokaPath, code)</code> and returns <code>{ written: true }</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>printAst.js</code></th>
+              <td><code>estree-printer</code></td>
+              <td>5-line adapter calling <code>printEstree(ast)</code> and returning the generated JavaScript string.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>writeFile.js</code></th>
+              <td><code>node:fs</code></td>
+              <td>5-line adapter calling <code>fs.writeFileSync(pokaPath, code, "utf8")</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Source snapshot (the entire orchestrator)</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="write-src-label">src/v8/write/index.js</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="write-src-label" tabindex="0"><code class="language-js">import { printAst } from "./printAst.js";
+import { writeFile } from "./writeFile.js";
+
+export function writePoka(pokaPath, hookResult) {
+    if (!hookResult?.ok || !hookResult.changed) {
+        return { written: false };
+    }
+
+    const code = printAst(hookResult.ast);
+    writeFile(pokaPath, code);
+    return { written: true };
+}</code></pre>
+      </figure>
+
+      <h2>Notes for future package extraction</h2>
+      <div class="callout">
+        <p><strong>Recommendation: do not over-split <code>write/</code></strong></p>
+        <p>At 28 lines total wrapping <code>estree-printer</code> and <code>fs.writeFileSync</code>, <code>write/</code> is already minimal and crystal clear. Keep it inside the CLI/orchestrator package — extracting it into its own npm package would add versioning overhead without reducing complexity.</p>
+      </div>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="./hook.html">
+          <span class="pager-dir">← Previous Module</span>
+          <span class="pager-label">4. src/v8/hook/</span>
+        </a>
+        <a href="../index.html">
+          <span class="pager-dir">Back to Start →</span>
+          <span class="pager-label">Developer Architecture Overview</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Developer Docs</a></li>
+        <li><a href="../../user/index.html">User Guide</a></li>
+        <li><a href="https://www.npmjs.com/package/estree-printer" target="_blank" rel="noopener noreferrer">estree-printer</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

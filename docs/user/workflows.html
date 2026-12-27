@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflows, API &amp; npm Testing | js-hook-file</title>
+  <meta name="description" content="End-to-end ecosystem workflow, programmatic API reference, 7 validation states, troubleshooting guide, and npm/npx-only verification checklist.">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="./index.html">User Guide</a></li>
+          <li><a href="./workflows.html" aria-current="page">Workflows &amp; API</a></li>
+          <li><a href="../developer/index.html">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="User documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="./index.html">Getting Started &amp; CLI</a></li>
+          <li><a href="./workflows.html" aria-current="page">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../developer/index.html">Architecture Overview</a></li>
+          <li><a href="../developer/modules/raka.html">src/v8/raka/</a></li>
+          <li><a href="../developer/modules/poka.html">src/v8/poka/</a></li>
+          <li><a href="../developer/modules/validate.html">src/v8/validate/</a></li>
+          <li><a href="../developer/modules/hook.html">src/v8/hook/</a></li>
+          <li><a href="../developer/modules/write.html">src/v8/write/</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../index.html">Docs Hub</a></li>
+          <li><a href="./index.html">User Guide</a></li>
+          <li><a href="./workflows.html" aria-current="page">Workflows &amp; API</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">User Documentation · Track 1</p>
+      <h1 id="main-title" tabindex="-1">Workflows, Programmatic API &amp; npm-Only Testing</h1>
+      <p class="lead">
+        How <code>js-hook-file</code> connects to the rest of the KeshavSoft CLI toolchain, every exported JavaScript function, all validation states, troubleshooting, and a clean scratch-folder checklist for testing strictly from npm/npx.
+      </p>
+
+      <h2>npm-only end-to-end testing checklist</h2>
+      <p>Before publishing new versions or splitting <code>src/v8/</code> into smaller packages, test the entire flow in a brand-new empty directory using <strong>only published npm/npx packages</strong> (no local <code>file:</code> links).</p>
+
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="e2e-test-label">Fresh scratch directory verification via npx</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="e2e-test-label" tabindex="0"><code class="language-bash"># 1. Start in a clean temp project
+mkdir hook-smoke-test
+cd hook-smoke-test
+
+# 2. Scaffold starter project files from npm
+npx --yes json-api-builder-init
+
+# 3. Place CRUD template files from npm
+npx --yes json-api-builder-templates-app-crud
+
+# 4. Inspect valid keys from published js-hook-file
+npx --yes js-hook-file help
+
+# 5. Wire one file at a time (repeat to verify idempotency)
+npx --yes js-hook-file read app
+npx --yes js-hook-file read app --json
+npx --yes js-hook-file create app
+npx --yes js-hook-file update app
+npx --yes js-hook-file delete app
+
+# 6. Verify error handling (must exit 1 without touching app.js)
+npx --yes js-hook-file read.js app
+npx --yes js-hook-file unknown app</code></pre>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Pass criteria for npm-only verification</caption>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Command</th>
+              <th scope="col">Expected outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Key discovery</th>
+              <td><code>npx js-hook-file help</code></td>
+              <td>Shows <code>v8</code> banner and live keys from <code>json-api-builder-input</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">First hook</th>
+              <td><code>npx js-hook-file read app</code></td>
+              <td><code>state=missing-both</code>, <code>importInserted=true</code>, <code>consumeInserted=true</code>, exit <code>0</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Idempotent second run</th>
+              <td><code>npx js-hook-file read app --json</code></td>
+              <td><code>state=already-hooked</code>, <code>hook.changed=false</code>, <code>written=false</code>, exit <code>0</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rejection of <code>.js</code></th>
+              <td><code>npx js-hook-file read.js app</code></td>
+              <td>Error mentioning key name without <code>.js</code>, exit <code>1</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Syntax check of target</th>
+              <td><code>node --check app.js</code></td>
+              <td>Valid ESM output from <code>estree-printer</code>, exit <code>0</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Where <code>js-hook-file</code> sits in the toolchain</h2>
+      <ol>
+        <li><a href="https://www.npmjs.com/package/json-api-builder-init" target="_blank" rel="noopener noreferrer"><code>json-api-builder-init</code></a> creates <code>package.json</code>, <code>app.js</code>, <code>.env</code>, <code>.env.local</code>, <code>README.md</code>, <code>public/</code>, <code>data/</code>, and <code>dataStore/</code>.</li>
+        <li><a href="https://www.npmjs.com/package/json-api-builder-templates-app" target="_blank" rel="noopener noreferrer"><code>json-api-builder-templates-app</code></a> or <a href="https://www.npmjs.com/package/json-api-builder-templates-app-crud" target="_blank" rel="noopener noreferrer"><code>json-api-builder-templates-app-crud</code></a> places <code>create.js</code>, <code>read.js</code>, <code>update.js</code>, <code>delete.js</code>, and optional route/handler/dataStore files.</li>
+        <li><strong><code>js-hook-file</code></strong> wires one exact <code>&lt;raka&gt;</code> key into one exact <code>&lt;poka&gt;</code> key with strict AST validation and zero guesswork.</li>
+        <li><a href="https://www.npmjs.com/package/json-api-builder-hook-app" target="_blank" rel="noopener noreferrer"><code>json-api-builder-hook-app</code></a> handles bulk discovery &amp; hooking of multiple files into <code>app.js</code>.</li>
+      </ol>
+
+      <h2>Programmatic API (<code>src/index.js</code> → <code>src/v8/index.js</code>)</h2>
+      <p>The package root exports <code>hookPair</code> (also the <code>default</code> export) plus every individual stage orchestrator so tools can run dry-runs or custom pipelines without touching the filesystem.</p>
+
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="api-example-label">Full hookPair() example</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="api-example-label" tabindex="0"><code class="language-js">import hookPair, {
+  studyRaka,
+  studyPoka,
+  validatePair,
+  hookAst,
+  writePoka,
+  getAvailableKeys
+} from "js-hook-file";
+
+console.log(getAvailableKeys());
+// ["app", "routes", "endpoints", "create", "read", "update", "delete", "createAndRedirect"]
+
+const result = hookPair({
+  cwd: process.cwd(),
+  raka: "read",
+  poka: "app"
+});
+
+console.log(result.ok, result.validate.state, result.written);</code></pre>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>All exported functions from <code>js-hook-file</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">Export</th>
+              <th scope="col">Signature</th>
+              <th scope="col">Disk write?</th>
+              <th scope="col">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>hookPair</code> / <code>default</code></th>
+              <td><code>({ cwd, raka, poka }) → Report</code></td>
+              <td>Only if changed</td>
+              <td>Runs all 5 stages end-to-end and strips <code>poka.ast</code> from the returned report.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>studyRaka</code></th>
+              <td><code>({ cwd, raka }) → RakaReport</code></td>
+              <td>No (read-only)</td>
+              <td>Resolves key, checks file exists, parses with <code>acorn</code>, analyzes with <code>ast-knowledge</code>, verifies exports.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>studyPoka</code></th>
+              <td><code>({ cwd, poka }) → PokaReport</code></td>
+              <td>No (read-only)</td>
+              <td>Same pipeline plus <code>new Hono()</code> check, top-level variable scan, and retained <code>ast</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>validatePair</code></th>
+              <td><code>(params) → ValidationReport</code></td>
+              <td>No (pure)</td>
+              <td>Compares <code>rakaKnowledge</code> and <code>pokaKnowledge</code> to decide <code>state</code>, <code>needImport</code>, and <code>needConsume</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>hookAst</code></th>
+              <td><code>(params) → HookResult</code></td>
+              <td>No (pure)</td>
+              <td>Clones <code>pokaAst</code> and inserts consume + import ESTree nodes using <code>guidelines.json</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>writePoka</code></th>
+              <td><code>(pokaPath, hookResult) → { written }</code></td>
+              <td>Yes (if changed)</td>
+              <td>Prints AST with <code>estree-printer</code> and writes once via <code>fs.writeFileSync</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>getAvailableKeys</code></th>
+              <td><code>() → string[]</code></td>
+              <td>No</td>
+              <td>Returns <code>Object.keys(input?.mappings || {})</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Sample <code>--json</code> output shape</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="json-shape-label">Returned Report object (poka.ast is stripped)</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="json-shape-label" tabindex="0"><code class="language-json">{
+  "ok": true,
+  "cwd": "/path/to/project",
+  "raka": {
+    "ok": true,
+    "raka": "read",
+    "rakaFile": "read.js",
+    "inputVersion": "v17",
+    "ready": true,
+    "knowledge": { "summary": {}, "imports": {}, "exports": {}, "functionBodies": [], "routeCalls": [], "variableDeclaration": {} }
+  },
+  "poka": {
+    "ok": true,
+    "poka": "app",
+    "pokaFile": "app.js",
+    "inputVersion": "v17",
+    "ready": true,
+    "host": { "index": 1, "name": "app", "callee": "Hono" },
+    "variableNames": ["app"],
+    "knowledge": { "summary": {}, "imports": {}, "exports": {}, "functionBodies": [], "routeCalls": [], "variableDeclaration": {} }
+  },
+  "validate": {
+    "ok": true,
+    "inputFunctionName": "read",
+    "expectedSpec": "./read.js",
+    "import": { "status": "absent", "present": false, "source": null, "localName": null, "foundIn": [] },
+    "consume": { "status": "absent", "present": false, "method": "get", "path": "/read", "index": -1, "reason": null },
+    "state": "missing-both",
+    "needImport": true,
+    "needConsume": true
+  },
+  "hook": {
+    "ok": true,
+    "changed": true,
+    "importInserted": true,
+    "consumeInserted": true,
+    "importIndex": 1,
+    "consumeIndex": 3
+  },
+  "written": true
+}</code></pre>
+      </figure>
+
+      <h2>The 7 validation states</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>States returned by <code>validatePair()</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">State</th>
+              <th scope="col"><code>ok</code></th>
+              <th scope="col"><code>needImport</code></th>
+              <th scope="col"><code>needConsume</code></th>
+              <th scope="col">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>already-hooked</code></th><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td><td>Import and consume call are both present. No write.</td></tr>
+            <tr><th scope="row"><code>missing-both</code></th><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td>Neither import nor consume exists. Both inserted.</td></tr>
+            <tr><th scope="row"><code>missing-consume</code></th><td><code>true</code></td><td><code>false</code></td><td><code>true</code></td><td>Import exists (alias preserved), route call missing.</td></tr>
+            <tr><th scope="row"><code>missing-import</code></th><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td><td>Route call already present, import line missing.</td></tr>
+            <tr><th scope="row"><code>missing-import-no-consume-snippet</code></th><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td><td>No consume snippet in input; inserts import only.</td></tr>
+            <tr><th scope="row"><code>imported-no-consume-snippet</code></th><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td><td>No consume snippet and import already exists. No write.</td></tr>
+            <tr><th scope="row"><code>name-collision</code></th><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td>Export name already exists in another import, function, or variable in <code>poka</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Troubleshooting</h2>
+      <details>
+        <summary><code>Pass key name without ".js" for raka/poka</code></summary>
+        <p>Pass mapping keys like <code>read</code> and <code>app</code>, never filenames like <code>read.js</code> or <code>app.js</code>.</p>
+      </details>
+      <details>
+        <summary><code>Unknown raka/poka key "..."</code></summary>
+        <p>Run <code>npx js-hook-file help</code> to list keys published in your resolved version of <code>json-api-builder-input</code>.</p>
+      </details>
+      <details>
+        <summary><code>No Hono instance found in poka</code></summary>
+        <p><code>src/v8/poka/checkReady.js</code> requires a top-level variable declaration initialized with <code>new Hono()</code> (for example <code>const app = new Hono();</code>).</p>
+      </details>
+      <details>
+        <summary><code>Default export in ... is anonymous (no name)</code></summary>
+        <p>Name your default export (e.g., <code>export default function read(c) {}</code> instead of <code>export default (c) =&gt; {}</code>) so the validator has an unambiguous identifier to check and import.</p>
+      </details>
+      <details>
+        <summary><code>Missing input.snippets.routes.guidelines (requires json-api-builder-input v17+)</code></summary>
+        <p>Ensure your dependency tree resolved <code>json-api-builder-input</code> <code>1.17.1</code> or newer (run <code>npm ls json-api-builder-input</code> to verify).</p>
+      </details>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="./index.html">
+          <span class="pager-dir">← Previous</span>
+          <span class="pager-label">Getting Started &amp; CLI</span>
+        </a>
+        <a href="../developer/index.html">
+          <span class="pager-dir">Next Track →</span>
+          <span class="pager-label">Developer Architecture Overview</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Overview</a></li>
+        <li><a href="../developer/index.html">Developer Docs</a></li>
+        <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm</a></li>
+        <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

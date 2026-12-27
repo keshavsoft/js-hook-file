@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>src/v8/poka/ | Developer Docs — js-hook-file</title>
+  <meta name="description" content="Detailed module reference for src/v8/poka/: resolving, parsing, analyzing, and verifying a new Hono() host target.">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <script src="../../assets/docs.js" defer></script>
+</head>
+<body>
+  <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../../index.html">
+        <span>js-hook-file</span>
+        <span class="brand-badge">v1.7.1 · src/v8</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../../index.html">Overview</a></li>
+          <li><a href="../../user/index.html">User Guide</a></li>
+          <li><a href="../../user/workflows.html">Workflows &amp; API</a></li>
+          <li><a href="../index.html" aria-current="page">Developer Docs</a></li>
+          <li><a href="https://www.npmjs.com/package/js-hook-file" target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+          <li><a href="https://github.com/keshavsoft/js-hook-file" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell with-sidebar">
+    <aside class="doc-sidebar" aria-label="Developer documentation sidebar">
+      <div class="sidebar-group">
+        <p class="sidebar-title">Developer Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../index.html">Architecture Overview</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">src/v8/ Folders</p>
+        <ul class="sidebar-list">
+          <li><a href="./raka.html">1. raka/ — Inward Study</a></li>
+          <li><a href="./poka.html" aria-current="page">2. poka/ — Host Study</a></li>
+          <li><a href="./validate.html">3. validate/ — Pure Rules</a></li>
+          <li><a href="./hook.html">4. hook/ — AST Transform</a></li>
+          <li><a href="./write.html">5. write/ — Safe Output</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">User Docs</p>
+        <ul class="sidebar-list">
+          <li><a href="../../user/index.html">Getting Started &amp; CLI</a></li>
+          <li><a href="../../user/workflows.html">Workflows, API &amp; Testing</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main" id="content">
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="../../index.html">Docs Hub</a></li>
+          <li><a href="../index.html">Developer Docs</a></li>
+          <li><a href="./poka.html" aria-current="page">poka/</a></li>
+        </ol>
+      </nav>
+
+      <p class="eyebrow">Stage 2 of 5 · src/v8/poka/</p>
+      <h1 id="main-title" tabindex="-1"><code>poka/</code> — Outward Host Study</h1>
+      <p class="lead">
+        Builds <code>pokaKnowledge</code> for the target host file (such as <code>app</code> → <code>app.js</code> or <code>routes</code> → <code>routes.js</code>), confirms it constructs a <code>new Hono()</code> instance, collects top-level variable names, and keeps the parsed ESTree <code>ast</code> for downstream mutation.
+      </p>
+
+      <ul class="pill-row">
+        <li class="pill accent">Read-only (no writes)</li>
+        <li class="pill">6 files</li>
+        <li class="pill teal">Exports: <code>studyPoka</code></li>
+      </ul>
+
+      <h2>Why this folder is important</h2>
+      <p>The outward host file is the only file that will be transformed, so <code>poka/</code> must guarantee two things up front:</p>
+      <ul>
+        <li><strong>A concrete host identifier:</strong> even if a user named their server <code>const api = new Hono()</code> instead of <code>const app = new Hono()</code>, <code>findHostInstance</code> extracts <code>{ index, name: "api", callee: "Hono" }</code> so both validation and AST construction target the exact right object.</li>
+        <li><strong>Single parse pass:</strong> <code>studyPoka()</code> keeps <code>ast</code> alongside <code>knowledge</code> so <code>hook/</code> can clone and splice the exact ESTree parsed here (with <code>locations: true</code> preserved for <code>estree-printer</code>), while <code>src/v8/index.js</code> strips <code>ast</code> via <code>stripAst()</code> before returning the public report.</li>
+      </ul>
+
+      <h2>Internal pipeline</h2>
+      <figure class="diagram-figure">
+        <svg role="img" viewBox="0 0 820 110" aria-labelledby="poka-svg-title">
+          <title id="poka-svg-title">poka internal five-step pipeline</title>
+          <defs>
+            <marker id="poka-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent)">
+            <path d="M 142 55 L 166 55" marker-end="url(#poka-arr)"></path>
+            <path d="M 304 55 L 328 55" marker-end="url(#poka-arr)"></path>
+            <path d="M 466 55 L 490 55" marker-end="url(#poka-arr)"></path>
+            <path d="M 628 55 L 652 55" marker-end="url(#poka-arr)"></path>
+          </g>
+          <rect x="8" y="24" width="134" height="62" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="75" y="51" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="12.5">resolve.js</text>
+          <text x="75" y="70" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">key → filename</text>
+
+          <rect x="170" y="24" width="134" height="62" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="237" y="51" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="12.5">exists.js</text>
+          <text x="237" y="70" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">statSync isFile()</text>
+
+          <rect x="332" y="24" width="134" height="62" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="399" y="51" text-anchor="middle" fill="var(--accent-ink)" font-weight="700" font-size="12.5">parse.js</text>
+          <text x="399" y="70" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">acorn (kept ast)</text>
+
+          <rect x="494" y="24" width="134" height="62" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4"></rect>
+          <text x="561" y="51" text-anchor="middle" fill="var(--teal-ink)" font-weight="700" font-size="12.5">analyze.js</text>
+          <text x="561" y="70" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">ast-knowledge</text>
+
+          <rect x="656" y="24" width="154" height="62" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4"></rect>
+          <text x="733" y="51" text-anchor="middle" fill="var(--amber-ink)" font-weight="700" font-size="12.5">checkReady.js</text>
+          <text x="733" y="70" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">new Hono() + vars</text>
+        </svg>
+        <figcaption>Figure 1: Unlike <code>raka/</code>, <code>poka/</code> retains <code>ast</code> in memory for Stage 4 (<code>hook/</code>).</figcaption>
+      </figure>
+
+      <h2>File-by-file breakdown</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Every file inside <code>src/v8/poka/</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Imports</th>
+              <th scope="col">Exact behavior &amp; failure checks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>index.js</code></th>
+              <td>Local siblings only</td>
+              <td>Exports <code>studyPoka({ cwd, poka })</code>. Returns <code>host: null, variableNames: [], ast: null, knowledge: null</code> on early failures; keeps <code>ast</code> and <code>knowledge</code> once parsed.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>resolve.js</code></th>
+              <td><code>json-api-builder-input</code></td>
+              <td>Mirrors <code>raka/resolve.js</code>: requires non-empty string key without <code>.js</code> present in <code>input.mappings</code> via <code>Object.hasOwn</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>exists.js</code></th>
+              <td><code>node:fs</code>, <code>node:path</code></td>
+              <td>Validates <code>cwd</code>, resolves <code>pokaPath</code>, verifies <code>fs.statSync(pokaPath).isFile()</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>parse.js</code></th>
+              <td><code>node:fs</code>, <code>acorn</code></td>
+              <td>Reads UTF-8 source and parses with <code>acorn.parse(code, { ecmaVersion: "latest", sourceType: "module", locations: true })</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>analyze.js</code></th>
+              <td><code>ast-knowledge</code></td>
+              <td>Thin 5-line adapter calling <code>analyzeAst(ast)</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>checkReady.js</code></th>
+              <td>None (pure)</td>
+              <td>
+                Runs two helpers over <code>ast.body</code>:
+                <ul>
+                  <li><code>findHostInstance(ast)</code>: finds first top-level <code>VariableDeclaration</code> whose declarator has an <code>Identifier</code> id and <code>new Hono()</code> initializer.</li>
+                  <li><code>collectTopLevelVariableNames(ast)</code>: collects every top-level <code>Identifier</code> variable name for collision checking in <code>validate/checkImport.js</code>.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Output contract</h2>
+      <figure class="code-figure">
+        <div class="code-header">
+          <span id="poka-out-label">Success return shape from studyPoka({ cwd, poka })</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre role="region" aria-labelledby="poka-out-label" tabindex="0"><code class="language-js">{
+  ok: true,
+  cwd,
+  poka: "app",
+  pokaFile: "app.js",
+  pokaPath: "/abs/path/to/app.js",
+  inputVersion: "v17",
+  ready: true,
+  host: { index: 1, name: "app", callee: "Hono" },
+  variableNames: ["app"],
+  ast,       // retained for hookAst(); stripped by stripAst() in v8/index.js
+  knowledge  // from ast-knowledge
+}</code></pre>
+      </figure>
+
+      <h2>Notes for future package extraction</h2>
+      <div class="callout amber">
+        <p><strong>Framework assumption lives right here</strong></p>
+        <p><code>checkReady.js</code> hardcodes <code>decl.init.callee.name === "Hono"</code>. When supporting Express, Fastify, or generic JS hosts later, move the host callee name into <code>json-api-builder-input</code> guidelines and pass it as a parameter.</p>
+      </div>
+      <ul>
+        <li><strong>Adopt <code>ast-knowledge</code> v2 <code>variableDeclaration</code>:</strong> <code>ast-knowledge@^1.2.2</code> already extracts variable declarations from <code>body</code>, so <code>collectTopLevelVariableNames(ast)</code> could eventually read directly from <code>pokaKnowledge</code> instead of re-walking <code>ast.body</code>.</li>
+        <li><strong>Share file loader with <code>raka/</code>:</strong> <code>exists.js</code>, <code>parse.js</code>, and <code>analyze.js</code> can be unified into a single helper when splitting packages.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Page pagination">
+        <a href="./raka.html">
+          <span class="pager-dir">← Previous Module</span>
+          <span class="pager-label">1. src/v8/raka/</span>
+        </a>
+        <a href="./validate.html">
+          <span class="pager-dir">Next Module →</span>
+          <span class="pager-label">3. src/v8/validate/</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>MIT © KeshavSoft · <code>js-hook-file</code> v1.7.1</p>
+      <ul class="footer-links">
+        <li><a href="../index.html">Developer Docs</a></li>
+        <li><a href="../../user/index.html">User Guide</a></li>
+        <li><a href="https://www.npmjs.com/package/ast-knowledge" target="_blank" rel="noopener noreferrer">ast-knowledge</a></li>
+        <li><a href="https://www.npmjs.com/package/acorn" target="_blank" rel="noopener noreferrer">acorn</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
