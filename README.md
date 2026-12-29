@@ -6,9 +6,11 @@
 [![GitHub](https://img.shields.io/badge/repo-GitHub-181717)](https://github.com/keshavsoft/js-hook-file)
 [![license](https://img.shields.io/npm/l/js-hook-file.svg)](https://github.com/keshavsoft/js-hook-file)
 
-Hook a **`raka`** (inward ES module, e.g. `read.js`) into a **`poka`** (outward Hono host, e.g. `app.js` or `routes.js`) using **zero regex** — pure ESTree AST parsing, analysis, guideline-driven splicing, and printing.
+Hook a **`raka`** (inward ES module, e.g. `read.js` or `patients/read.js`) into a **`poka`** (outward **`hono`** or zero-dependency **`node:http`** host, e.g. `app.js` or `routes.js`) using **zero regex** — pure ESTree AST parsing, analysis, guideline-driven splicing, and printing.
 
 Built on [`acorn`](https://www.npmjs.com/package/acorn), [`ast-knowledge`](https://www.npmjs.com/package/ast-knowledge), [`json-api-builder-input`](https://www.npmjs.com/package/json-api-builder-input), and [`estree-printer`](https://www.npmjs.com/package/estree-printer).
+
+> **Latest (`src/v10/` · `1.9.1`):** Accepts both `new Hono()` and `node:http` router objects (`{ get, post, put, delete }`), optional `rakaFile` / `importName` / `routePrefix` overrides for nested/schema-driven handlers, keeps `server.listen(...)` at the bottom via `guidelines.json` `fallbackBefore`, and groups consecutive route lines with no blank lines between them.
 
 **[Documentation Hub](./docs/index.html)** · **[User Guide](./docs/user/index.html)** · **[Workflows & API](./docs/user/workflows.html)** · **[Developer Architecture](./docs/developer/index.html)** · **[npm](https://www.npmjs.com/package/js-hook-file)** · **[GitHub](https://github.com/keshavsoft/js-hook-file)**
 

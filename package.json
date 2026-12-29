@@ -21,6 +21,14 @@
   },
   "license": "MIT",
   "author": "KeshavSoft",
+  "homepage": "https://keshavsoft.github.io/js-hook-file/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keshavsoft/js-hook-file.git"
+  },
+  "bugs": {
+    "url": "https://github.com/keshavsoft/js-hook-file/issues"
+  },
   "dependencies": {
     "acorn": "^8.19.2",
     "ast-knowledge": "^1.4.2",
