@@ -1,6 +1,6 @@
 {
   "name": "js-hook-file",
-  "version": "1.7.3",
+  "version": "1.9.1",
   "description": "Hook a raka (inward) JS file into a poka (outward) JS file using snippets and mappings from json-api-builder-input.",
   "type": "module",
   "bin": {
@@ -23,8 +23,8 @@
   "author": "KeshavSoft",
   "dependencies": {
     "acorn": "^8.19.2",
-    "ast-knowledge": "^1.2.2",
-    "estree-printer": "^1.4.2",
-    "json-api-builder-input": "^1.21.1"
+    "ast-knowledge": "^1.4.2",
+    "estree-printer": "^1.4.3",
+    "json-api-builder-input": "^1.23.1"
   }
 }
